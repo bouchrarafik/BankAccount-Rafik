@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: 'postgres:17'
+    environment:
+      POSTGRES_DB: accounts_db
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_USER: admin
+    volumes:
+      - accounts_data:/var/lib/postgresql/data
+    ports:
+      - '5433:5432'
+    networks:
+      - accounts-net
+
+  pgadmin4:
+    image: dpage/pgadmin4
+    restart: always
+    ports:
+      - "8088:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:?Set PGADMIN_DEFAULT_EMAIL in .env}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?Set PGADMIN_DEFAULT_PASSWORD in .env}
+    volumes:
+      - accounts_pgadmin_data:/var/lib/pgadmin
+    networks:
+      - accounts-net
+
+  axonserver:
+    image: docker.axoniq.io/axoniq/axonserver:latest-jdk-17
+    hostname: axonserver
+    environment:
+      AXONIQ_AXONSERVER_STANDALONE: "true"
+      axoniq_axonserver_hostname: localhost
+      axoniq_axonserver_internal_hostname: axonserver
+    ports:
+      - "8024:8024"
+      - "8124:8124"
+      - "8224:8224"
+    volumes:
+      - axonserver_data:/axonserver/data
+      - axonserver_events:/axonserver/events
+    networks:
+      - accounts-net
+
+volumes:
+  accounts_data:
+  accounts_pgadmin_data:
+  axonserver_data:
+  axonserver_events:
+
+networks:
+  accounts-net:
+    driver: bridge
